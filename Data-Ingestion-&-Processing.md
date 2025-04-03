@@ -1,0 +1,172 @@
+2. Data Ingestion & Processing
+Streaming Data: Kafka & Delta Live Tables (DLT) for real-time order tracking.
+
+Batch Data: Legacy OSS/BSS extracts via Auto Loader.
+
+Unstructured Data: PDFs & logs (e.g., network faults) processed using Databricks AI.
+
+
+<html>
+<body>
+<!--StartFragment--><h3 data-start="2113" data-end="2207" class=""><strong data-start="2117" data-end="2205">🛠 Phase 1: Real-time Streaming Ingestion with Kafka &amp; Delta Live Tables (Weeks 1–6)</strong></h3>
+<ul data-start="2208" data-end="2577">
+<li data-start="2208" data-end="2334" class="">
+<p data-start="2210" data-end="2334" class=""><strong data-start="2210" data-end="2230">AS-IS Challenge:</strong> Orders, provisioning, and network events <strong data-start="2272" data-end="2294">processed in batch</strong>, causing delays in order fulfillment.</p>
+</li>
+<li data-start="2335" data-end="2577" class="">
+<p data-start="2337" data-end="2577" class=""><strong data-start="2337" data-end="2357">TO-BE Execution:</strong><br data-start="2357" data-end="2360">
+✅ <strong data-start="2364" data-end="2407">Use Kafka for real-time event ingestion</strong>.<br data-start="2408" data-end="2411">
+✅ <strong data-start="2415" data-end="2479">Delta Live Tables (DLT) for low-latency order status updates</strong>.<br data-start="2480" data-end="2483">
+✅ <strong data-start="2487" data-end="2575">Data Quality Constraints in DLT (e.g., malformed records automatically quarantined).</strong></p>
+</li>
+</ul>
+<p data-start="2579" data-end="2635" class="">📌 <strong data-start="2582" data-end="2633">Implementation: Kafka Ingestion into Delta Lake</strong></p>
+<pre class="overflow-visible!" data-start="2636" data-end="2975"><div class="contain-inline-size rounded-md border-[0.5px] border-token-border-medium relative bg-token-sidebar-surface-primary"><div class="flex items-center text-token-text-secondary px-4 py-2 text-xs font-sans justify-between h-9 bg-token-sidebar-surface-primary dark:bg-token-main-surface-secondary select-none rounded-t-[5px]">python</div><div class="sticky top-9"><div class="absolute right-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-sidebar-surface-primary text-token-text-secondary dark:bg-token-main-surface-secondary flex items-center rounded-sm px-2 font-sans text-xs"><span class="" data-state="closed"><button class="flex gap-1 items-center select-none px-4 py-1" aria-label="Copy"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="icon-xs"><path fill-rule="evenodd" clip-rule="evenodd" d="M7 5C7 3.34315 8.34315 2 10 2H19C20.6569 2 22 3.34315 22 5V14C22 15.6569 20.6569 17 19 17H17V19C17 20.6569 15.6569 22 14 22H5C3.34315 22 2 20.6569 2 19V10C2 8.34315 3.34315 7 5 7H7V5ZM9 7H14C15.6569 7 17 8.34315 17 10V15H19C19.5523 15 20 14.5523 20 14V5C20 4.44772 19.5523 4 19 4H10C9.44772 4 9 4.44772 9 5V7ZM5 9C4.44772 9 4 9.44772 4 10V19C4 19.5523 4.44772 20 5 20H14C14.5523 20 15 19.5523 15 19V10C15 9.44772 14.5523 9 14 9H5Z" fill="currentColor"></path></svg>Copy</button></span><span class="" data-state="closed"><button class="flex items-center gap-1 px-4 py-1 select-none"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="icon-xs"><path d="M2.5 5.5C4.3 5.2 5.2 4 5.5 2.5C5.8 4 6.7 5.2 8.5 5.5C6.7 5.8 5.8 7 5.5 8.5C5.2 7 4.3 5.8 2.5 5.5Z" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M5.66282 16.5231L5.18413 19.3952C5.12203 19.7678 5.09098 19.9541 5.14876 20.0888C5.19933 20.2067 5.29328 20.3007 5.41118 20.3512C5.54589 20.409 5.73218 20.378 6.10476 20.3159L8.97693 19.8372C9.72813 19.712 10.1037 19.6494 10.4542 19.521C10.7652 19.407 11.0608 19.2549 11.3343 19.068C11.6425 18.8575 11.9118 18.5882 12.4503 18.0497L20 10.5C21.3807 9.11929 21.3807 6.88071 20 5.5C18.6193 4.11929 16.3807 4.11929 15 5.5L7.45026 13.0497C6.91175 13.5882 6.6425 13.8575 6.43197 14.1657C6.24513 14.4392 6.09299 14.7348 5.97903 15.0458C5.85062 15.3963 5.78802 15.7719 5.66282 16.5231Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path><path d="M14.5 7L18.5 11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>Edit</button></span></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-python"><span><span>df = spark.readStream.</span><span><span class="hljs-built_in">format</span></span><span>(</span><span><span class="hljs-string">"kafka"</span></span><span>) \
+  .option(</span><span><span class="hljs-string">"kafka.bootstrap.servers"</span></span><span>, </span><span><span class="hljs-string">"broker1:9092"</span></span><span>) \
+  .option(</span><span><span class="hljs-string">"subscribe"</span></span><span>, </span><span><span class="hljs-string">"order_events"</span></span><span>) \
+  .load()
+
+df.selectExpr(</span><span><span class="hljs-string">"CAST(value AS STRING)"</span></span><span>).writeStream \
+  .</span><span><span class="hljs-built_in">format</span></span><span>(</span><span><span class="hljs-string">"delta"</span></span><span>) \
+  .option(</span><span><span class="hljs-string">"checkpointLocation"</span></span><span>, </span><span><span class="hljs-string">"s3://telecom-checkpoints/orders"</span></span><span>) \
+  .table(</span><span><span class="hljs-string">"order_data.order_status"</span></span><span>)
+</span></span></code></div></div></pre>
+<p data-start="2977" data-end="3044" class="">📌 <strong data-start="2980" data-end="3042">Implementation: Delta Live Table for Order Status Tracking</strong></p>
+<pre class="overflow-visible!" data-start="3045" data-end="3233"><div class="contain-inline-size rounded-md border-[0.5px] border-token-border-medium relative bg-token-sidebar-surface-primary"><div class="flex items-center text-token-text-secondary px-4 py-2 text-xs font-sans justify-between h-9 bg-token-sidebar-surface-primary dark:bg-token-main-surface-secondary select-none rounded-t-[5px]">python</div><div class="sticky top-9"><div class="absolute right-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-sidebar-surface-primary text-token-text-secondary dark:bg-token-main-surface-secondary flex items-center rounded-sm px-2 font-sans text-xs"><span class="" data-state="closed"><button class="flex gap-1 items-center select-none px-4 py-1" aria-label="Copy"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="icon-xs"><path fill-rule="evenodd" clip-rule="evenodd" d="M7 5C7 3.34315 8.34315 2 10 2H19C20.6569 2 22 3.34315 22 5V14C22 15.6569 20.6569 17 19 17H17V19C17 20.6569 15.6569 22 14 22H5C3.34315 22 2 20.6569 2 19V10C2 8.34315 3.34315 7 5 7H7V5ZM9 7H14C15.6569 7 17 8.34315 17 10V15H19C19.5523 15 20 14.5523 20 14V5C20 4.44772 19.5523 4 19 4H10C9.44772 4 9 4.44772 9 5V7ZM5 9C4.44772 9 4 9.44772 4 10V19C4 19.5523 4.44772 20 5 20H14C14.5523 20 15 19.5523 15 19V10C15 9.44772 14.5523 9 14 9H5Z" fill="currentColor"></path></svg>Copy</button></span><span class="" data-state="closed"><button class="flex items-center gap-1 px-4 py-1 select-none"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="icon-xs"><path d="M2.5 5.5C4.3 5.2 5.2 4 5.5 2.5C5.8 4 6.7 5.2 8.5 5.5C6.7 5.8 5.8 7 5.5 8.5C5.2 7 4.3 5.8 2.5 5.5Z" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M5.66282 16.5231L5.18413 19.3952C5.12203 19.7678 5.09098 19.9541 5.14876 20.0888C5.19933 20.2067 5.29328 20.3007 5.41118 20.3512C5.54589 20.409 5.73218 20.378 6.10476 20.3159L8.97693 19.8372C9.72813 19.712 10.1037 19.6494 10.4542 19.521C10.7652 19.407 11.0608 19.2549 11.3343 19.068C11.6425 18.8575 11.9118 18.5882 12.4503 18.0497L20 10.5C21.3807 9.11929 21.3807 6.88071 20 5.5C18.6193 4.11929 16.3807 4.11929 15 5.5L7.45026 13.0497C6.91175 13.5882 6.6425 13.8575 6.43197 14.1657C6.24513 14.4392 6.09299 14.7348 5.97903 15.0458C5.85062 15.3963 5.78802 15.7719 5.66282 16.5231Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path><path d="M14.5 7L18.5 11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>Edit</button></span></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-python"><span><span><span class="hljs-keyword">import</span></span><span> dlt
+
+</span><span><span class="hljs-meta">@dlt.table</span></span><span>
+</span><span><span class="hljs-keyword">def</span></span><span> </span><span><span class="hljs-title function_">order_status</span></span><span>():
+    </span><span><span class="hljs-keyword">return</span></span><span> (
+        spark.readStream.table(</span><span><span class="hljs-string">"order_data.order_status"</span></span><span>)
+        .withColumn(</span><span><span class="hljs-string">"event_time"</span></span><span>, current_timestamp())
+    )
+</span></span></code></div></div></pre>
+<p data-start="3235" data-end="3323" class="">✅ <strong data-start="3237" data-end="3321">Now, order status updates reflect in dashboards within seconds instead of hours.</strong></p>
+<hr data-start="3325" data-end="3328" class="">
+<h3 data-start="3330" data-end="3398" class=""><strong data-start="3334" data-end="3396">📥 Phase 2: Modernizing Batch Data Processing (Weeks 7–12)</strong></h3>
+<ul data-start="3399" data-end="3694">
+<li data-start="3399" data-end="3516" class="">
+<p data-start="3401" data-end="3516" class=""><strong data-start="3401" data-end="3421">AS-IS Challenge:</strong> OSS/BSS extracts manually uploaded to data lake, <strong data-start="3471" data-end="3513">prone to schema drift &amp; missing values</strong>.</p>
+</li>
+<li data-start="3517" data-end="3694" class="">
+<p data-start="3519" data-end="3694" class=""><strong data-start="3519" data-end="3539">TO-BE Execution:</strong><br data-start="3539" data-end="3542">
+✅ <strong data-start="3546" data-end="3605">Auto Loader to handle schema evolution &amp; deduplication.</strong><br data-start="3605" data-end="3608">
+✅ <strong data-start="3612" data-end="3692">Optimized ingestion pipeline with Delta Lake (No need for complex ETL jobs).</strong></p>
+</li>
+</ul>
+<p data-start="3696" data-end="3753" class="">📌 <strong data-start="3699" data-end="3751">Implementation: Auto Loader for OSS/BSS Extracts</strong></p>
+<pre class="overflow-visible!" data-start="3754" data-end="4035"><div class="contain-inline-size rounded-md border-[0.5px] border-token-border-medium relative bg-token-sidebar-surface-primary"><div class="flex items-center text-token-text-secondary px-4 py-2 text-xs font-sans justify-between h-9 bg-token-sidebar-surface-primary dark:bg-token-main-surface-secondary select-none rounded-t-[5px]">python</div><div class="sticky top-9"><div class="absolute right-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-sidebar-surface-primary text-token-text-secondary dark:bg-token-main-surface-secondary flex items-center rounded-sm px-2 font-sans text-xs"><span class="" data-state="closed"><button class="flex gap-1 items-center select-none px-4 py-1" aria-label="Copy"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="icon-xs"><path fill-rule="evenodd" clip-rule="evenodd" d="M7 5C7 3.34315 8.34315 2 10 2H19C20.6569 2 22 3.34315 22 5V14C22 15.6569 20.6569 17 19 17H17V19C17 20.6569 15.6569 22 14 22H5C3.34315 22 2 20.6569 2 19V10C2 8.34315 3.34315 7 5 7H7V5ZM9 7H14C15.6569 7 17 8.34315 17 10V15H19C19.5523 15 20 14.5523 20 14V5C20 4.44772 19.5523 4 19 4H10C9.44772 4 9 4.44772 9 5V7ZM5 9C4.44772 9 4 9.44772 4 10V19C4 19.5523 4.44772 20 5 20H14C14.5523 20 15 19.5523 15 19V10C15 9.44772 14.5523 9 14 9H5Z" fill="currentColor"></path></svg>Copy</button></span><span class="" data-state="closed"><button class="flex items-center gap-1 px-4 py-1 select-none"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="icon-xs"><path d="M2.5 5.5C4.3 5.2 5.2 4 5.5 2.5C5.8 4 6.7 5.2 8.5 5.5C6.7 5.8 5.8 7 5.5 8.5C5.2 7 4.3 5.8 2.5 5.5Z" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M5.66282 16.5231L5.18413 19.3952C5.12203 19.7678 5.09098 19.9541 5.14876 20.0888C5.19933 20.2067 5.29328 20.3007 5.41118 20.3512C5.54589 20.409 5.73218 20.378 6.10476 20.3159L8.97693 19.8372C9.72813 19.712 10.1037 19.6494 10.4542 19.521C10.7652 19.407 11.0608 19.2549 11.3343 19.068C11.6425 18.8575 11.9118 18.5882 12.4503 18.0497L20 10.5C21.3807 9.11929 21.3807 6.88071 20 5.5C18.6193 4.11929 16.3807 4.11929 15 5.5L7.45026 13.0497C6.91175 13.5882 6.6425 13.8575 6.43197 14.1657C6.24513 14.4392 6.09299 14.7348 5.97903 15.0458C5.85062 15.3963 5.78802 15.7719 5.66282 16.5231Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path><path d="M14.5 7L18.5 11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>Edit</button></span></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-python"><span><span>df = spark.readStream.</span><span><span class="hljs-built_in">format</span></span><span>(</span><span><span class="hljs-string">"cloudFiles"</span></span><span>) \
+  .option(</span><span><span class="hljs-string">"cloudFiles.format"</span></span><span>, </span><span><span class="hljs-string">"csv"</span></span><span>) \
+  .load(</span><span><span class="hljs-string">"s3://telecom-oss-bss-extracts"</span></span><span>)
+
+df.writeStream \
+  .</span><span><span class="hljs-built_in">format</span></span><span>(</span><span><span class="hljs-string">"delta"</span></span><span>) \
+  .option(</span><span><span class="hljs-string">"checkpointLocation"</span></span><span>, </span><span><span class="hljs-string">"s3://telecom-checkpoints/oss"</span></span><span>) \
+  .table(</span><span><span class="hljs-string">"network_data.oss_records"</span></span><span>)
+</span></span></code></div></div></pre>
+<p data-start="4037" data-end="4131" class="">✅ <strong data-start="4039" data-end="4129">OSS/BSS data now updates dynamically without breaking pipelines due to schema changes.</strong></p>
+<hr data-start="4133" data-end="4136" class="">
+<h3 data-start="4138" data-end="4223" class=""><strong data-start="4142" data-end="4221">📜 Phase 3: Processing Unstructured Data (Logs, PDFs) with AI (Weeks 13–18)</strong></h3>
+<ul data-start="4224" data-end="4577">
+<li data-start="4224" data-end="4389" class="">
+<p data-start="4226" data-end="4389" class=""><strong data-start="4226" data-end="4246">AS-IS Challenge:</strong><br data-start="4246" data-end="4249">
+🔹 <strong data-start="4254" data-end="4321">Network fault logs stored as raw text—manual analysis required.</strong><br data-start="4321" data-end="4324">
+🔹 <strong data-start="4329" data-end="4387">Customer invoices (PDFs) manually parsed for insights.</strong></p>
+</li>
+<li data-start="4390" data-end="4577" class="">
+<p data-start="4392" data-end="4577" class=""><strong data-start="4392" data-end="4412">TO-BE Execution:</strong><br data-start="4412" data-end="4415">
+✅ <strong data-start="4419" data-end="4498">Databricks AI (OCR, NLP, Anomaly Detection) to structure unstructured data.</strong><br data-start="4498" data-end="4501">
+✅ <strong data-start="4505" data-end="4575">LLMs extract insights from invoices, ML detects network anomalies.</strong></p>
+</li>
+</ul>
+<p data-start="4579" data-end="4633" class="">📌 <strong data-start="4582" data-end="4631">Implementation: AI for PDF Invoice Processing</strong></p>
+<pre class="overflow-visible!" data-start="4634" data-end="4888"><div class="contain-inline-size rounded-md border-[0.5px] border-token-border-medium relative bg-token-sidebar-surface-primary"><div class="flex items-center text-token-text-secondary px-4 py-2 text-xs font-sans justify-between h-9 bg-token-sidebar-surface-primary dark:bg-token-main-surface-secondary select-none rounded-t-[5px]">python</div><div class="sticky top-9"><div class="absolute right-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-sidebar-surface-primary text-token-text-secondary dark:bg-token-main-surface-secondary flex items-center rounded-sm px-2 font-sans text-xs"><span class="" data-state="closed"><button class="flex gap-1 items-center select-none px-4 py-1" aria-label="Copy"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="icon-xs"><path fill-rule="evenodd" clip-rule="evenodd" d="M7 5C7 3.34315 8.34315 2 10 2H19C20.6569 2 22 3.34315 22 5V14C22 15.6569 20.6569 17 19 17H17V19C17 20.6569 15.6569 22 14 22H5C3.34315 22 2 20.6569 2 19V10C2 8.34315 3.34315 7 5 7H7V5ZM9 7H14C15.6569 7 17 8.34315 17 10V15H19C19.5523 15 20 14.5523 20 14V5C20 4.44772 19.5523 4 19 4H10C9.44772 4 9 4.44772 9 5V7ZM5 9C4.44772 9 4 9.44772 4 10V19C4 19.5523 4.44772 20 5 20H14C14.5523 20 15 19.5523 15 19V10C15 9.44772 14.5523 9 14 9H5Z" fill="currentColor"></path></svg>Copy</button></span><span class="" data-state="closed"><button class="flex items-center gap-1 px-4 py-1 select-none"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="icon-xs"><path d="M2.5 5.5C4.3 5.2 5.2 4 5.5 2.5C5.8 4 6.7 5.2 8.5 5.5C6.7 5.8 5.8 7 5.5 8.5C5.2 7 4.3 5.8 2.5 5.5Z" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M5.66282 16.5231L5.18413 19.3952C5.12203 19.7678 5.09098 19.9541 5.14876 20.0888C5.19933 20.2067 5.29328 20.3007 5.41118 20.3512C5.54589 20.409 5.73218 20.378 6.10476 20.3159L8.97693 19.8372C9.72813 19.712 10.1037 19.6494 10.4542 19.521C10.7652 19.407 11.0608 19.2549 11.3343 19.068C11.6425 18.8575 11.9118 18.5882 12.4503 18.0497L20 10.5C21.3807 9.11929 21.3807 6.88071 20 5.5C18.6193 4.11929 16.3807 4.11929 15 5.5L7.45026 13.0497C6.91175 13.5882 6.6425 13.8575 6.43197 14.1657C6.24513 14.4392 6.09299 14.7348 5.97903 15.0458C5.85062 15.3963 5.78802 15.7719 5.66282 16.5231Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path><path d="M14.5 7L18.5 11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>Edit</button></span></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-python"><span><span><span class="hljs-keyword">from</span></span><span> transformers </span><span><span class="hljs-keyword">import</span></span><span> pipeline
+
+nlp = pipeline(</span><span><span class="hljs-string">"document-question-answering"</span></span><span>)
+invoice_text = extract_text_from_pdf(</span><span><span class="hljs-string">"s3://telecom-invoices/123.pdf"</span></span><span>)
+
+parsed_data = nlp(invoice_text, question=</span><span><span class="hljs-string">"What is the total amount?"</span></span><span>)
+</span><span><span class="hljs-built_in">print</span></span><span>(parsed_data)
+</span></span></code></div></div></pre>
+<p data-start="4890" data-end="4948" class="">📌 <strong data-start="4893" data-end="4946">Implementation: AI for Network Fault Log Analysis</strong></p>
+<pre class="overflow-visible!" data-start="4949" data-end="5253"><div class="contain-inline-size rounded-md border-[0.5px] border-token-border-medium relative bg-token-sidebar-surface-primary"><div class="flex items-center text-token-text-secondary px-4 py-2 text-xs font-sans justify-between h-9 bg-token-sidebar-surface-primary dark:bg-token-main-surface-secondary select-none rounded-t-[5px]">python</div><div class="sticky top-9"><div class="absolute right-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-sidebar-surface-primary text-token-text-secondary dark:bg-token-main-surface-secondary flex items-center rounded-sm px-2 font-sans text-xs"><span class="" data-state="closed"><button class="flex gap-1 items-center select-none px-4 py-1" aria-label="Copy"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="icon-xs"><path fill-rule="evenodd" clip-rule="evenodd" d="M7 5C7 3.34315 8.34315 2 10 2H19C20.6569 2 22 3.34315 22 5V14C22 15.6569 20.6569 17 19 17H17V19C17 20.6569 15.6569 22 14 22H5C3.34315 22 2 20.6569 2 19V10C2 8.34315 3.34315 7 5 7H7V5ZM9 7H14C15.6569 7 17 8.34315 17 10V15H19C19.5523 15 20 14.5523 20 14V5C20 4.44772 19.5523 4 19 4H10C9.44772 4 9 4.44772 9 5V7ZM5 9C4.44772 9 4 9.44772 4 10V19C4 19.5523 4.44772 20 5 20H14C14.5523 20 15 19.5523 15 19V10C15 9.44772 14.5523 9 14 9H5Z" fill="currentColor"></path></svg>Copy</button></span><span class="" data-state="closed"><button class="flex items-center gap-1 px-4 py-1 select-none"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="icon-xs"><path d="M2.5 5.5C4.3 5.2 5.2 4 5.5 2.5C5.8 4 6.7 5.2 8.5 5.5C6.7 5.8 5.8 7 5.5 8.5C5.2 7 4.3 5.8 2.5 5.5Z" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M5.66282 16.5231L5.18413 19.3952C5.12203 19.7678 5.09098 19.9541 5.14876 20.0888C5.19933 20.2067 5.29328 20.3007 5.41118 20.3512C5.54589 20.409 5.73218 20.378 6.10476 20.3159L8.97693 19.8372C9.72813 19.712 10.1037 19.6494 10.4542 19.521C10.7652 19.407 11.0608 19.2549 11.3343 19.068C11.6425 18.8575 11.9118 18.5882 12.4503 18.0497L20 10.5C21.3807 9.11929 21.3807 6.88071 20 5.5C18.6193 4.11929 16.3807 4.11929 15 5.5L7.45026 13.0497C6.91175 13.5882 6.6425 13.8575 6.43197 14.1657C6.24513 14.4392 6.09299 14.7348 5.97903 15.0458C5.85062 15.3963 5.78802 15.7719 5.66282 16.5231Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path><path d="M14.5 7L18.5 11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>Edit</button></span></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-python"><span><span><span class="hljs-keyword">from</span></span><span> pyspark.sql.functions </span><span><span class="hljs-keyword">import</span></span><span> regexp_extract
+
+df = spark.read.text(</span><span><span class="hljs-string">"s3://telecom-network-logs/"</span></span><span>)
+
+</span><span><span class="hljs-comment"># Extract IP addresses from logs</span></span><span>
+df = df.withColumn(</span><span><span class="hljs-string">"ip_address"</span></span><span>, regexp_extract(df[</span><span><span class="hljs-string">"value"</span></span><span>], </span><span><span class="hljs-string">r'(\d+\.\d+\.\d+\.\d+)'</span></span><span>, </span><span><span class="hljs-number">0</span></span><span>))
+
+</span><span><span class="hljs-comment"># Run anomaly detection</span></span><span>
+anomalies = detect_network_anomalies(df)
+</span></span></code></div></div></pre>
+<p data-start="5255" data-end="5353" class="">✅ <strong data-start="5257" data-end="5351">Now, network teams receive real-time alerts instead of relying on post-failure log checks.</strong></p>
+<hr data-start="5355" data-end="5358" class="">
+<h3 data-start="5360" data-end="5444" class=""><strong data-start="5364" data-end="5442">📊 Phase 4: Real-Time Data Processing &amp; Predictive Analytics (Weeks 19–24)</strong></h3>
+<ul data-start="5445" data-end="5707">
+<li data-start="5445" data-end="5559" class="">
+<p data-start="5447" data-end="5559" class=""><strong data-start="5447" data-end="5467">AS-IS Challenge:</strong> Order fallout prediction is <strong data-start="5496" data-end="5508">reactive</strong>—issues only diagnosed after customer complaints.</p>
+</li>
+<li data-start="5560" data-end="5707" class="">
+<p data-start="5562" data-end="5707" class=""><strong data-start="5562" data-end="5582">TO-BE Execution:</strong><br data-start="5582" data-end="5585">
+✅ <strong data-start="5589" data-end="5656">ML-driven fallout detection using order history &amp; network logs.</strong><br data-start="5656" data-end="5659">
+✅ <strong data-start="5663" data-end="5705">Real-time dashboards &amp; anomaly alerts.</strong></p>
+</li>
+</ul>
+<p data-start="5709" data-end="5769" class="">📌 <strong data-start="5712" data-end="5767">Implementation: Predictive Model for Order Fallouts</strong></p>
+<pre class="overflow-visible!" data-start="5770" data-end="6063"><div class="contain-inline-size rounded-md border-[0.5px] border-token-border-medium relative bg-token-sidebar-surface-primary"><div class="flex items-center text-token-text-secondary px-4 py-2 text-xs font-sans justify-between h-9 bg-token-sidebar-surface-primary dark:bg-token-main-surface-secondary select-none rounded-t-[5px]">python</div><div class="sticky top-9"><div class="absolute right-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-sidebar-surface-primary text-token-text-secondary dark:bg-token-main-surface-secondary flex items-center rounded-sm px-2 font-sans text-xs"><span class="" data-state="closed"><button class="flex gap-1 items-center select-none px-4 py-1" aria-label="Copy"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="icon-xs"><path fill-rule="evenodd" clip-rule="evenodd" d="M7 5C7 3.34315 8.34315 2 10 2H19C20.6569 2 22 3.34315 22 5V14C22 15.6569 20.6569 17 19 17H17V19C17 20.6569 15.6569 22 14 22H5C3.34315 22 2 20.6569 2 19V10C2 8.34315 3.34315 7 5 7H7V5ZM9 7H14C15.6569 7 17 8.34315 17 10V15H19C19.5523 15 20 14.5523 20 14V5C20 4.44772 19.5523 4 19 4H10C9.44772 4 9 4.44772 9 5V7ZM5 9C4.44772 9 4 9.44772 4 10V19C4 19.5523 4.44772 20 5 20H14C14.5523 20 15 19.5523 15 19V10C15 9.44772 14.5523 9 14 9H5Z" fill="currentColor"></path></svg>Copy</button></span><span class="" data-state="closed"><button class="flex items-center gap-1 px-4 py-1 select-none"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="icon-xs"><path d="M2.5 5.5C4.3 5.2 5.2 4 5.5 2.5C5.8 4 6.7 5.2 8.5 5.5C6.7 5.8 5.8 7 5.5 8.5C5.2 7 4.3 5.8 2.5 5.5Z" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M5.66282 16.5231L5.18413 19.3952C5.12203 19.7678 5.09098 19.9541 5.14876 20.0888C5.19933 20.2067 5.29328 20.3007 5.41118 20.3512C5.54589 20.409 5.73218 20.378 6.10476 20.3159L8.97693 19.8372C9.72813 19.712 10.1037 19.6494 10.4542 19.521C10.7652 19.407 11.0608 19.2549 11.3343 19.068C11.6425 18.8575 11.9118 18.5882 12.4503 18.0497L20 10.5C21.3807 9.11929 21.3807 6.88071 20 5.5C18.6193 4.11929 16.3807 4.11929 15 5.5L7.45026 13.0497C6.91175 13.5882 6.6425 13.8575 6.43197 14.1657C6.24513 14.4392 6.09299 14.7348 5.97903 15.0458C5.85062 15.3963 5.78802 15.7719 5.66282 16.5231Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path><path d="M14.5 7L18.5 11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>Edit</button></span></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-python"><span><span><span class="hljs-keyword">from</span></span><span> sklearn.ensemble </span><span><span class="hljs-keyword">import</span></span><span> RandomForestClassifier
+</span><span><span class="hljs-keyword">import</span></span><span> mlflow
+
+df_train = spark.read.table(</span><span><span class="hljs-string">"order_data.order_history"</span></span><span>)
+
+model = RandomForestClassifier()
+model.fit(df_train[[</span><span><span class="hljs-string">'order_features'</span></span><span>]], df_train[</span><span><span class="hljs-string">'fallout_label'</span></span><span>])
+
+mlflow.sklearn.log_model(model, </span><span><span class="hljs-string">"order_fallout_model"</span></span><span>)
+</span></span></code></div></div></pre>
+<p data-start="6065" data-end="6136" class="">📌 <strong data-start="6068" data-end="6134">Implementation: Deploying ML Model for Live Order Risk Scoring</strong></p>
+<pre class="overflow-visible!" data-start="6137" data-end="6308"><div class="contain-inline-size rounded-md border-[0.5px] border-token-border-medium relative bg-token-sidebar-surface-primary"><div class="flex items-center text-token-text-secondary px-4 py-2 text-xs font-sans justify-between h-9 bg-token-sidebar-surface-primary dark:bg-token-main-surface-secondary select-none rounded-t-[5px]">python</div><div class="sticky top-9"><div class="absolute right-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-sidebar-surface-primary text-token-text-secondary dark:bg-token-main-surface-secondary flex items-center rounded-sm px-2 font-sans text-xs"><span class="" data-state="closed"><button class="flex gap-1 items-center select-none px-4 py-1" aria-label="Copy"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="icon-xs"><path fill-rule="evenodd" clip-rule="evenodd" d="M7 5C7 3.34315 8.34315 2 10 2H19C20.6569 2 22 3.34315 22 5V14C22 15.6569 20.6569 17 19 17H17V19C17 20.6569 15.6569 22 14 22H5C3.34315 22 2 20.6569 2 19V10C2 8.34315 3.34315 7 5 7H7V5ZM9 7H14C15.6569 7 17 8.34315 17 10V15H19C19.5523 15 20 14.5523 20 14V5C20 4.44772 19.5523 4 19 4H10C9.44772 4 9 4.44772 9 5V7ZM5 9C4.44772 9 4 9.44772 4 10V19C4 19.5523 4.44772 20 5 20H14C14.5523 20 15 19.5523 15 19V10C15 9.44772 14.5523 9 14 9H5Z" fill="currentColor"></path></svg>Copy</button></span><span class="" data-state="closed"><button class="flex items-center gap-1 px-4 py-1 select-none"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="icon-xs"><path d="M2.5 5.5C4.3 5.2 5.2 4 5.5 2.5C5.8 4 6.7 5.2 8.5 5.5C6.7 5.8 5.8 7 5.5 8.5C5.2 7 4.3 5.8 2.5 5.5Z" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M5.66282 16.5231L5.18413 19.3952C5.12203 19.7678 5.09098 19.9541 5.14876 20.0888C5.19933 20.2067 5.29328 20.3007 5.41118 20.3512C5.54589 20.409 5.73218 20.378 6.10476 20.3159L8.97693 19.8372C9.72813 19.712 10.1037 19.6494 10.4542 19.521C10.7652 19.407 11.0608 19.2549 11.3343 19.068C11.6425 18.8575 11.9118 18.5882 12.4503 18.0497L20 10.5C21.3807 9.11929 21.3807 6.88071 20 5.5C18.6193 4.11929 16.3807 4.11929 15 5.5L7.45026 13.0497C6.91175 13.5882 6.6425 13.8575 6.43197 14.1657C6.24513 14.4392 6.09299 14.7348 5.97903 15.0458C5.85062 15.3963 5.78802 15.7719 5.66282 16.5231Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path><path d="M14.5 7L18.5 11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>Edit</button></span></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-python"><span><span><span class="hljs-keyword">from</span></span><span> mlflow.pyfunc </span><span><span class="hljs-keyword">import</span></span><span> load_model
+
+model = load_model(</span><span><span class="hljs-string">"models:/order_fallout_model/latest"</span></span><span>)
+predictions = model.predict(df_new_orders[[</span><span><span class="hljs-string">'order_features'</span></span><span>]])
+</span></span></code></div></div></pre>
+<p data-start="6310" data-end="6410" class="">✅ <strong data-start="6312" data-end="6408">Orders with a high fallout risk are flagged before they fail, enabling proactive resolution.</strong></p>
+<hr data-start="6412" data-end="6415" class="">
+<h2 data-start="6417" data-end="6488" class=""><strong data-start="6420" data-end="6486">3️⃣ Final Execution Summary – Project Plan from AS-IS to TO-BE</strong></h2>
+<div class="overflow-x-auto contain-inline-size">
+Phase | AS-IS Problem | TO-BE Execution with Databricks | Timeline
+-- | -- | -- | --
+1. Streaming Ingestion | Batch order updates (4–12 hr lag) | Kafka + DLT for real-time tracking | Weeks 1–6
+2. Batch Processing | Manual OSS/BSS extracts, schema drift | Auto Loader for seamless ingestion | Weeks 7–12
+3. Unstructured Data AI | Manual log analysis, PDF extraction | LLMs & ML detect patterns in logs & invoices | Weeks 13–18
+4. Predictive Analytics | Reactive order issue resolution | ML-powered fallout detection | Weeks 19–24
+
+</div>
+<hr data-start="7125" data-end="7128" class="">
+<h2 data-start="7130" data-end="7167" class=""><strong data-start="7133" data-end="7165">4️⃣ Why This Approach Works?</strong></h2>
+<h3 data-start="7169" data-end="7210" class="">✅ <strong data-start="7175" data-end="7208">Project Management Excellence</strong></h3>
+<ul data-start="7211" data-end="7377">
+<li data-start="7211" data-end="7287" class="">
+<p data-start="7213" data-end="7287" class=""><strong data-start="7213" data-end="7230">Agile rollout</strong> in <strong data-start="7234" data-end="7258">four execution waves</strong> to ensure smooth adoption.</p>
+</li>
+<li data-start="7288" data-end="7377" class="">
+<p data-start="7290" data-end="7377" class=""><strong data-start="7290" data-end="7375">Parallel teams handling different ingestion streams (Kafka, Auto Loader, AI, ML).</strong></p>
+</li>
+</ul>
+<h3 data-start="7379" data-end="7423" class="">✅ <strong data-start="7385" data-end="7421">Solution Architecture Excellence</strong></h3>
+<ul data-start="7424" data-end="7536">
+<li data-start="7424" data-end="7480" class="">
+<p data-start="7426" data-end="7480" class=""><strong data-start="7426" data-end="7478">Delta Lake for unified, schema-evolving storage.</strong></p>
+</li>
+<li data-start="7481" data-end="7536" class="">
+<p data-start="7483" data-end="7536" class=""><strong data-start="7483" data-end="7534">AI &amp; ML to automate unstructured data handling.</strong></p>
+</li>
+</ul>
+<h3 data-start="7538" data-end="7580" class="">✅ <strong data-start="7544" data-end="7578">Technical Execution Excellence</strong></h3>
+<ul data-start="7581" data-end="7702">
+<li data-start="7581" data-end="7641" class="">
+<p data-start="7583" data-end="7641" class=""><strong data-start="7583" data-end="7639">Streaming-first ingestion (Kafka, DLT, Auto Loader).</strong></p>
+</li>
+<li data-start="7642" data-end="7702" class="">
+<p data-start="7644" data-end="7702" class=""><strong data-start="7644" data-end="7700">AI-powered anomaly detection &amp; predictive analytics.</strong></p></li></ul><!--EndFragment-->
+</body>
+</html>
